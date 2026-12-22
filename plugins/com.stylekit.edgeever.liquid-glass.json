@@ -6,14 +6,14 @@
   "category": "Themes",
   "repositoryUrl": "https://github.com/professorjun/Edgeever-Rain_and_Snow_Background_Plugin",
   "licenseSpdx": "MIT",
-  "sourceRevision": "f0c6242fe03edd5c978281d8f1f151c14202b6ff",
-  "releaseTag": "v3.7.0",
+  "sourceRevision": "a3b9f6727a1b07f39a6e73b72c2c6c51fb9aa446",
+  "releaseTag": "v3.7.1",
   "apiVersion": "2",
   "verification": {
-    "version": "3.7.0",
+    "version": "3.7.1",
     "checksums": {
-      "manifestJson": "6cc9496fdfc5787a9698987dfccf54a6c84bda80b92489e0e6309b8423654e37",
-      "mainJs": "f977ae84e18479d32a48244f7e37f03b57c76a5e5a514c9f083de00c44cdf0a9",
+      "manifestJson": "defdee2228508d008b76cb86e9bf2d0a4ce416379bafcafe398e39107a4a77cd",
+      "mainJs": "d0797cf3dbf6e1f51707fc1476f0caf9950bc626959374fb2e78445bc5008176",
       "stylesCss": "7152aa5cfaba37e2e23a6edc6cf54b91f1ee473034277d1e7a3c4c06d2575075"
     }
   },
