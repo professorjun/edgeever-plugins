@@ -1,0 +1,30 @@
+{
+  "id": "com.stylekit.edgeever.liquid-glass",
+  "name": "Liquid Glass Appearance",
+  "description": "Clean colorless Liquid Glass for EdgeEver with custom background image import window, transparent WebGL 3D snowfall / rain refraction, and 0%-85% continuous glass opacity.",
+  "author": "LWY",
+  "category": "Themes",
+  "repositoryUrl": "https://github.com/professorjun/Edgeever-Rain_and_Snow_Background_Plugin",
+  "licenseSpdx": "MIT",
+  "sourceRevision": "f0c6242fe03edd5c978281d8f1f151c14202b6ff",
+  "releaseTag": "v3.7.0",
+  "apiVersion": "2",
+  "verification": {
+    "version": "3.7.0",
+    "checksums": {
+      "manifestJson": "6cc9496fdfc5787a9698987dfccf54a6c84bda80b92489e0e6309b8423654e37",
+      "mainJs": "f977ae84e18479d32a48244f7e37f03b57c76a5e5a514c9f083de00c44cdf0a9",
+      "stylesCss": "7152aa5cfaba37e2e23a6edc6cf54b91f1ee473034277d1e7a3c4c06d2575075"
+    }
+  },
+  "admitted": {
+    "permissions": [
+      "ui:commands",
+      "ui:navigation",
+      "ui:notices",
+      "ui:panels",
+      "storage"
+    ],
+    "networkHosts": []
+  }
+}
