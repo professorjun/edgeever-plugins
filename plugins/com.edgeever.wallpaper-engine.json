@@ -1,0 +1,39 @@
+{
+  "id": "com.edgeever.wallpaper-engine",
+  "name": "Wallpaper Engine Background",
+  "description": "Use your subscribed Steam Wallpaper Engine wallpapers as live or static EdgeEver backgrounds. Supports zero-setup browser folder picking plus an optional local bridge for auto-discovery, streaming video, and HTML web wallpapers.",
+  "locales": {
+    "zh-CN": {
+      "name": "Wallpaper Engine 订阅壁纸背景",
+      "description": "直接选择 Steam Wallpaper Engine 订阅目录中的动态视频、网页、静态图或场景封面作为 EdgeEver 工作区壁纸。支持纯浏览器零后台开箱即用，也兼容可选本地桥接自动发现与流式播放。"
+    }
+  },
+  "author": "LWY",
+  "category": "Themes",
+  "repositoryUrl": "https://github.com/professorjun/edgeever_wallpaper",
+  "licenseSpdx": "MIT",
+  "sourceRevision": "84d0b1f56a28ca3b7490f387e8a075e78a0e1973",
+  "releaseTag": "v1.0.0",
+  "apiVersion": "2",
+  "verification": {
+    "version": "1.0.0",
+    "checksums": {
+      "manifestJson": "57745133ebe00f2e27a64b6be2492f8b092ba8257e8983246c4ba077957cb6a1",
+      "mainJs": "c1dd688637afe1be1530a9b7dc6f32e803d44b3aac8f753976d4b776d0eba275",
+      "stylesCss": "78c74d429043f1ecfa79ce7039d636fbe06d743a347b18f40194180f1cb76ca6"
+    }
+  },
+  "admitted": {
+    "permissions": [
+      "ui:commands",
+      "ui:navigation",
+      "ui:notices",
+      "ui:panels",
+      "storage"
+    ],
+    "networkHosts": [
+      "127.0.0.1",
+      "localhost"
+    ]
+  }
+}
