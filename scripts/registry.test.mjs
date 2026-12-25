@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { assertPublishedIdsAppendOnly, compileRegistry } from "./compile-registry.mjs";
+import { evaluateAutoMergeEligibility } from "./check-auto-merge.mjs";
 import { buildSubmissionDraft } from "./init-plugin.mjs";
 import { applyReleaseRefresh, planReleaseRefresh } from "./refresh-releases.mjs";
 import { scanPluginScript, scanPluginStyles, sha256Hex } from "./registry-lib.mjs";
@@ -439,5 +440,199 @@ describe("init-plugin", () => {
     expect(draft.author).toBe("example");
     expect(draft.verification.checksums).toEqual({ manifestJson: sha256Hex(manifestBytes) });
     expect(draft.admitted).toEqual({ permissions: [], networkHosts: [] });
+  });
+});
+
+describe("check-auto-merge", () => {
+  const HEAD_SHA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  const BASE_SHA = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+  const createAutoMergeRequest = ({
+    pr = {},
+    files,
+    publishedIds,
+    previous,
+    next,
+    checkRuns,
+  }) => async (url) => {
+    const target = String(url);
+    if (target.endsWith("/pulls/11")) {
+      return jsonResponse({
+        state: "open",
+        draft: false,
+        base: { ref: "main", sha: BASE_SHA },
+        head: { sha: HEAD_SHA },
+        mergeable: true,
+        mergeable_state: "clean",
+        changed_files: files.length,
+        labels: [{ name: "ready-to-list" }],
+        ...pr,
+      });
+    }
+    if (target.includes("/pulls/11/files")) {
+      return jsonResponse(files);
+    }
+    if (target.includes("/contents/published-ids.json?ref=main")) {
+      return textResponse(JSON.stringify({ ids: publishedIds }));
+    }
+    if (target.includes(`/contents/plugins/${previous.id}.json?ref=main`)) {
+      return textResponse(JSON.stringify(previous));
+    }
+    if (target.includes(`/contents/plugins/${previous.id}.json?ref=${HEAD_SHA}`)) {
+      return textResponse(JSON.stringify(next));
+    }
+    if (target.includes(`/commits/${HEAD_SHA}/check-runs`)) {
+      return jsonResponse({ check_runs: checkRuns });
+    }
+    return new Response("Not Found", { status: 404 });
+  };
+
+  const createUpdatePair = ({ prevOverrides = {}, nextOverrides = {} } = {}) => {
+    const previous = createFixture().submission;
+    const next = {
+      ...previous,
+      releaseTag: "v1.3.0",
+      sourceRevision: "fedcba9876543210fedcba9876543210fedcba98",
+      verification: {
+        ...previous.verification,
+        version: "1.3.0",
+      },
+      ...nextOverrides,
+    };
+    return {
+      previous: { ...previous, ...prevOverrides },
+      next,
+    };
+  };
+
+  const passingCheckRuns = [
+    {
+      id: 100,
+      name: "Verify plugin submissions",
+      status: "completed",
+      conclusion: "success",
+      app: { slug: "github-actions" },
+    },
+  ];
+
+  test("allows an existing plugin version upgrade when all hard gates pass", async () => {
+    const { previous, next } = createUpdatePair();
+    const result = await evaluateAutoMergeEligibility({
+      prNumber: 11,
+      headSha: HEAD_SHA,
+      request: createAutoMergeRequest({
+        files: [{ filename: `plugins/${previous.id}.json`, status: "modified" }],
+        publishedIds: [previous.id],
+        previous,
+        next,
+        checkRuns: passingCheckRuns,
+      }),
+      token: "",
+    });
+    expect(result.eligible).toBe(true);
+    expect(result.reasons).toEqual([]);
+    expect(result.fromVersion).toBe("1.2.0");
+    expect(result.toVersion).toBe("1.3.0");
+  });
+
+  test("blocks new plugin submissions and multi-file PRs", async () => {
+    const { previous, next } = createUpdatePair();
+    const addedResult = await evaluateAutoMergeEligibility({
+      prNumber: 11,
+      headSha: HEAD_SHA,
+      request: createAutoMergeRequest({
+        files: [{ filename: `plugins/${previous.id}.json`, status: "added" }],
+        publishedIds: [],
+        previous,
+        next,
+        checkRuns: passingCheckRuns,
+      }),
+      token: "",
+    });
+    expect(addedResult.eligible).toBe(false);
+    expect(addedResult.reasons.some((reason) => reason.includes("only updates to existing plugins"))).toBe(true);
+
+    const multiFileResult = await evaluateAutoMergeEligibility({
+      prNumber: 11,
+      headSha: HEAD_SHA,
+      request: createAutoMergeRequest({
+        files: [
+          { filename: `plugins/${previous.id}.json`, status: "modified" },
+          { filename: "published-ids.json", status: "modified" },
+        ],
+        publishedIds: [previous.id],
+        previous,
+        next,
+        checkRuns: passingCheckRuns,
+      }),
+      token: "",
+    });
+    expect(multiFileResult.eligible).toBe(false);
+    expect(multiFileResult.reasons.some((reason) => reason.includes("exactly 1"))).toBe(true);
+  });
+
+  test("blocks permission expansion, head SHA drift, and non-green checks", async () => {
+    const { previous, next } = createUpdatePair({
+      nextOverrides: {
+        admitted: { permissions: ["storage", "network"], networkHosts: ["example.com"] },
+      },
+    });
+    const result = await evaluateAutoMergeEligibility({
+      prNumber: 11,
+      headSha: HEAD_SHA,
+      request: createAutoMergeRequest({
+        pr: { head: { sha: "cccccccccccccccccccccccccccccccccccccccc" }, labels: [] },
+        files: [{ filename: `plugins/${previous.id}.json`, status: "modified" }],
+        publishedIds: [previous.id],
+        previous,
+        next,
+        checkRuns: [
+          {
+            id: 101,
+            name: "Verify plugin submissions",
+            status: "completed",
+            conclusion: "failure",
+            app: { slug: "github-actions" },
+          },
+        ],
+      }),
+      token: "",
+    });
+    expect(result.eligible).toBe(false);
+    expect(result.reasons.some((reason) => reason.includes("head SHA changed"))).toBe(true);
+    expect(result.reasons.some((reason) => reason.includes("ready-to-list"))).toBe(true);
+    expect(result.reasons.some((reason) => reason.includes("admitted permissions/networkHosts"))).toBe(true);
+    expect(result.reasons.some((reason) => reason.includes("Verify plugin submissions"))).toBe(true);
+  });
+
+  test("blocks revoked plugins, downgrades, and --no-network when network permission is present", async () => {
+    const { previous, next } = createUpdatePair({
+      prevOverrides: {
+        admitted: { permissions: ["network"], networkHosts: ["api.example.com"] },
+      },
+      nextOverrides: {
+        admitted: { permissions: ["network"], networkHosts: ["api.example.com"] },
+        verification: {
+          version: "1.2.0",
+          checksums: createFixture().submission.verification.checksums,
+        },
+      },
+    });
+    const result = await evaluateAutoMergeEligibility({
+      prNumber: 11,
+      headSha: HEAD_SHA,
+      allowNetwork: false,
+      request: createAutoMergeRequest({
+        files: [{ filename: `plugins/${previous.id}.json`, status: "modified" }],
+        publishedIds: [previous.id],
+        previous,
+        next,
+        checkRuns: passingCheckRuns,
+      }),
+      token: "",
+    });
+    expect(result.eligible).toBe(false);
+    expect(result.reasons.some((reason) => reason.includes("strictly increase"))).toBe(true);
+    expect(result.reasons.some((reason) => reason.includes("--no-network"))).toBe(true);
   });
 });

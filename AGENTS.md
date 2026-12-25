@@ -19,6 +19,6 @@
 
 ## 巡检共用约定
 
-- 每轮读取本文件和 [PR 巡检细则](docs/agent-pr-patrol.zh-CN.md)。常规写入按调用授权执行；未经明确授权，不得修改本仓库工作区文件、提交/推送代码、关闭 Issue、合并 PR 或直接修改 `plugins/`。
+- 每轮读取本文件和 [PR 巡检细则](docs/agent-pr-patrol.zh-CN.md)。常规写入按调用授权执行；未经明确授权，不得修改本仓库工作区文件、提交/推送代码、关闭 Issue、合并 PR 或直接修改 `plugins/`。若调用授权允许自动合并常规插件升级 PR，须严格满足细则全部条件并通过 `scripts/check-auto-merge.mjs` 硬校验后，以 `--squash --match-head-commit` 合并，绝不得自动合并新上架 PR、扩权升级 PR 或未通过硬校验的 PR。
 - **巡检标签约定**：`ready-to-list` 表示该上架/更新 PR 经核查（CI 校验 + 源码与安全审阅）本身无阻塞问题、具备合并上架条件。复查发现阻塞问题或回归时移除该标签并说明原因。
 - **状态与锁**：状态默认存于 `${XDG_CACHE_HOME:-~/.cache}/agent-patrol/tianma-if-edgeever-plugins/`（不可写时回退 `${TMPDIR:-/tmp}/agent-patrol/tianma-if-edgeever-plugins/`），不提交进仓库；交接沿用同一目录。各轮次加独占锁并原子写入状态；扫描成功才推进水位，失败项保留待重试，状态丢失从 GitHub 历史恢复。无实质变化时只简报当前状态。

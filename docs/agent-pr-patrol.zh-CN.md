@@ -38,16 +38,26 @@
 2. **维护 `ready-to-list` 标签**：
    - **全部无阻塞问题**（PR 变更合规、`Verify submission` CI 通过，且仓库、开源协议、可读源码/文档、公开 Release、Manifest 与安全审阅全部通过）：确保仓库存在 `ready-to-list` 标签并贴到该 PR 上，核对生效。
    - **存在阻塞问题或新提交引入回归**（CI 失败、权限/归属未确认、存在安全隐患、源码与产物不一致等）：不贴 `ready-to-list`；若此前贴过则移除并说明原因。
-3. **按作者语言补充反馈（按需）**：
+3. **自动合并（仅限低风险常规升级 PR，且须在调用授权范围内）**：
+   - **适用范围**：仅限已上架插件的常规版本升级 PR；**首次上架新插件 PR、扩权/改归属升级 PR、下架/恢复 PR、非插件条目 PR 一律不得自动合并**，仍保留由维护者人工合并。
+   - **全部满足方可自动合并**：
+     - 仅修改单个 `main` 已存在的 `plugins/<id>.json`（且该 `id` 已在 `published-ids.json` 中），版本号严格递增，未改动 `admitted`（`permissions`/`networkHosts`）、`apiVersion`/`themeApiVersion`、`repositoryUrl` 与 `licenseSpdx`。
+     - `Verify submission` CI 全绿且本机复核无错误；源码与 Release 产物安全审阅通过（可排除有明确上下文依据的静态扫描误报，如无外联的 `localStorage` 回退或纯静态模板渲染；若插件含 `network` 权限，须额外核对 `compare` diff 中所有网络请求未超出已批准域名且无数据外泄风险；存在任何真实风险、源码与产物不一致或难以判断的变更时禁止自动合并）。
+     - 已发表中文巡检摘要并贴上 `ready-to-list` 标签。
+   - **强制硬校验与锁 SHA 合并**：
+     - 合并前必须运行确定性硬校验脚本：`GH_TOKEN="$(gh auth token)" bun scripts/check-auto-merge.mjs --pr <number> --head-sha <headSha>`（或环境已提供 `GITHUB_TOKEN`/`GH_TOKEN`）；脚本返回非 `0` 时一律不得合并，并在巡检汇报中记录拦截原因。
+     - 硬校验通过后执行：`gh pr merge <number> --repo tianma-if/edgeever-plugins --squash --match-head-commit <headSha>`，核对 PR 状态变为 `MERGED` 并记录合并提交 SHA。
+     - 在巡检汇报中单列“已自动合并”列表（PR 编号、插件 ID、版本跨度与变更要点），便于维护者事后审计。
+4. **按作者语言补充反馈（按需）**：
    - 存在阻塞项时，按作者语言另发一条简洁、可执行的反馈评论，逐条说明缺失/问题及修复方式。
    - 若 PR 作者本身使用中文，可将摘要与给作者的反馈合并在一条中文评论内，不重复刷屏。
    - 对机器人开出的待审更新 PR，只需发面向维护者的中文审阅摘要并维护标签，无需给机器人写修改指引。
-4. **回执与幂等**：
-   - 每条评论和标签变更后核对 GitHub 返回结果（评论 ID / 标签列表），拿到回执才记为已完成；失败不阻断其他 PR，遇超时先查 GitHub 历史确认是否已落地。
+5. **回执与幂等**：
+   - 每条评论、标签变更与自动合并后核对 GitHub 返回结果（评论 ID / 标签列表 / 合并状态与提交 SHA），拿到回执才记为已完成；失败不阻断其他 PR，遇超时先查 GitHub 历史确认是否已落地。
    - 若 PR 的 `headRefOid`（最新提交 SHA）、评论、CI 结论均未变化，不重复发表评论或重复折腾标签。
 
 ## 状态记录
 
 状态文件 `prs.json`（及顺带记录非 PR Issue 的 `issues.json`）保存于巡检状态目录，记录：
 - `lastSuccessfulScanAt`：上次成功完成扫描的 ISO 时间。
-- `prs["<number>"]`：PR `updatedAt`、`headSha`、`kind`（`new` / `update` / `other`）、`pluginId`、`repositoryUrl`、`releaseTag`、`sourceRevision`、CI 状态、中文摘要评论 ID（`zhSummaryCommentId`）、作者反馈评论 ID（`authorFeedbackCommentId`）、已核实的 `ready-to-list` 标签状态（`readyToList`）、核查结论与阻塞项列表。
+- `prs["<number>"]`：PR `updatedAt`、`headSha`、`kind`（`new` / `update` / `other`）、`pluginId`、`repositoryUrl`、`releaseTag`、`sourceRevision`、CI 状态、中文摘要评论 ID（`zhSummaryCommentId`）、作者反馈评论 ID（`authorFeedbackCommentId`）、已核实的 `ready-to-list` 标签状态（`readyToList`）、核查结论、阻塞项列表，以及自动合并记录（`autoMerged`、`mergedAt`、`mergeCommitOid`）。
