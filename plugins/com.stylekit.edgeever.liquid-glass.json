@@ -1,20 +1,20 @@
 {
   "id": "com.stylekit.edgeever.liquid-glass",
   "name": "Liquid Glass Appearance",
-  "description": "Clean colorless Liquid Glass for EdgeEver with custom background image import window, Codrops RainEffect raindrops, Three.js cinematic bokeh snow, and 0%-85% continuous glass opacity.",
+  "description": "Clean colorless Liquid Glass for EdgeEver with custom background import, Codrops raindrops, bokeh snow, stackable pointer trail effects (7-pass Sumi-e Navier-Stokes ink fluid & 2D wave ripples), 5 WebGPU/TSL 3D floating widgets, and 0%-85% glass opacity.",
   "author": "LWY",
   "category": "Themes",
   "repositoryUrl": "https://github.com/professorjun/Edgeever-Rain_and_Snow_Background_Plugin",
   "licenseSpdx": "MIT",
-  "sourceRevision": "e473255437d27afe41e45ef19d257706d9b455e7",
-  "releaseTag": "v3.9.0",
+  "sourceRevision": "9b06f86b49038c633dea133d12f8b4ae60adb56a",
+  "releaseTag": "v4.0.0",
   "apiVersion": "2",
   "verification": {
-    "version": "3.9.0",
+    "version": "4.0.0",
     "checksums": {
-      "manifestJson": "ff4fdbe5324fc5720955223a3f2ffdd735734876e9320227cc6cab6c17f62aa4",
-      "mainJs": "1b32dc70768b7a97566ee31fa57c54bd3f85063a0c2cafd74ea5587b2341fa31",
-      "stylesCss": "d8fe5993b1e388610b975605308243d12225249adcfb751cadf8cebb28eab9b6"
+      "manifestJson": "dc01e5ccafa4afcd7a4456f0165c208331bdcea15b4c703342c99446e1b411d9",
+      "mainJs": "9830993de4d7bb756ddbccbad3447afb07ebbbf541964dea5efc64d6dd7d4abd",
+      "stylesCss": "e383822a3579c55e541b25186c220ace448524d786a95407744c4852d4f58f81"
     }
   },
   "admitted": {
